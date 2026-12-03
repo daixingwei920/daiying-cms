@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.106 (release candidate)
+
+- Use distinct PDO bindings for the scheduler's due-time and lease-expiry comparisons. MySQL native prepares can dispatch due tasks again. Both checks use the same UTC timestamp. There is no schema or scheduler API change.
+
 ## 1.2.105 (release preparation)
 
 - Restore the previous homepage immediately when a plugin is disabled or uninstalled through the native installer. Resume its leased homepage on re-enable only when an administrator has not selected another source; remove the lease on code uninstall or permanent purge. No new migration or public API. Production website upgrades and the independent Slingshot plugin release remain separate.
