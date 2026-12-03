@@ -62,7 +62,8 @@ final class SchedulerService
     /** @return list<array<string,mixed>> */
     private function selectDue(int $limit, ?string $taskId = null): array
     {
-        $sql = "SELECT * FROM cms_core_scheduled_tasks WHERE enabled = 1 AND next_run_at <= :now AND (lock_until IS NULL OR lock_until <= :now)";
+        $now = gmdate('c');
+        $sql = "SELECT * FROM cms_core_scheduled_tasks WHERE enabled = 1 AND next_run_at <= :due_at AND (lock_until IS NULL OR lock_until <= :unlocked_at)";
         if ($taskId !== null) {
             $sql .= " AND task_id = :task_id";
         }
@@ -70,7 +71,8 @@ final class SchedulerService
         if ($taskId !== null) {
             $stmt->bindValue(':task_id', $taskId);
         }
-        $stmt->bindValue(':now', gmdate('c'));
+        $stmt->bindValue(':due_at', $now);
+        $stmt->bindValue(':unlocked_at', $now);
         $stmt->bindValue(':limit', max(1, min(100, $limit)), PDO::PARAM_INT);
         $stmt->execute();
 
