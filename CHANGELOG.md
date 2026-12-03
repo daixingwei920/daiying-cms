@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.105 (release preparation)
+
+- Restore the previous homepage immediately when a plugin is disabled or uninstalled through the native installer. Resume its leased homepage on re-enable only when an administrator has not selected another source; remove the lease on code uninstall or permanent purge. No new migration or public API. Production website upgrades and the independent Slingshot plugin release remain separate.
+
 ## 1.2.104
 
 - Add a scoped scheduler entry point for one registered task, allowing separate workers to dispatch publication and writing independently. Reuse existing due-time and lease checks, and preserve the default scheduler and database schema.
