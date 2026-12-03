@@ -7,6 +7,7 @@ require CMS_ROOT . '/system/core/Bootstrap/autoload.php';
 
 use Cms\Core\Config\Settings;
 use Cms\Core\Events\EventDispatcher;
+use Cms\Core\Homepage\HomepageSelection;
 use Cms\Core\Http\Request;
 use Cms\Core\Http\Response;
 use Cms\Core\Logging\FileLogger;
@@ -35,6 +36,8 @@ $check = static function (bool $condition, string $message) use (&$failures): vo
 $fixture = frontend_extension_fixture_root();
 $root = $fixture['root'];
 $pdo = $fixture['pdo'];
+(require CMS_ROOT . '/system/migrations/2026_10_13_000001_homepage_sources.php')->up($pdo);
+$homepage = new HomepageSelection($pdo);
 
 try {
     $manager = new PluginManager(
@@ -61,6 +64,7 @@ try {
     $installer = new LocalPluginPackageInstaller($root, $pdo);
     $installer->enable('official.ai-customer-service', 1);
     $check($pdo->query("SELECT status FROM cms_plugins WHERE plugin_id = 'official.ai-customer-service'")->fetchColumn() === PluginLifecycle::ENABLED, 'official.ai-customer-service enables through the normal plugin lifecycle.');
+    $homepage->select('official.ai-customer-service:home', 'official.ai-customer-service', $homepage->snapshot()['revision']);
 
     $runtime = new PluginRuntimeRegistry();
     $booted = (new PluginManager(
@@ -81,6 +85,7 @@ try {
     $check($booted === 1 && substr_count($html, 'public%2Fai-customer-service%2Fmount.js') === 1, 'ordinary themes get the AI customer service mount script once after the plugin is enabled.');
 
     $installer->disableWithDependents('official.ai-customer-service', 1, true);
+    $check($homepage->snapshot()['provider'] === 'core.theme', 'Native disable restores the previous homepage before the next boot.');
     $runtime = new PluginRuntimeRegistry();
     (new PluginManager(
         $root . '/content/plugins',
@@ -101,6 +106,20 @@ try {
 
     $installer->enable('official.ai-customer-service', 1);
     $check($pdo->query("SELECT status FROM cms_plugins WHERE plugin_id = 'official.ai-customer-service'")->fetchColumn() === PluginLifecycle::ENABLED, 'official.ai-customer-service can be re-enabled through the normal lifecycle.');
+    $check($homepage->snapshot()['provider'] === 'official.ai-customer-service:home', 'Native enable resumes an unchanged homepage lease.');
+
+    $installer->disableWithDependents('official.ai-customer-service', 1, true);
+    $homepage->select('core.theme', 'core', $homepage->snapshot()['revision']);
+    $installer->enable('official.ai-customer-service', 1);
+    $check($homepage->snapshot()['provider'] === 'core.theme', 'Native enable respects a later administrator homepage choice.');
+    $homepage->select('official.ai-customer-service:home', 'official.ai-customer-service', $homepage->snapshot()['revision']);
+    $installer->uninstallCode('official.ai-customer-service', 1);
+    $check($homepage->snapshot()['provider'] === 'core.theme' && $homepage->lease('official.ai-customer-service') === null, 'Native code uninstall restores the homepage and removes its lease.');
+
+    $pdo->exec("INSERT INTO cms_plugins(plugin_id,name,version,author,status,trust_level,capabilities_json,installed_at,updated_at) VALUES('test.homepage-purge','Purge test','1.0.0','Test','Enabled','api','[]','before','before')");
+    $homepage->select('test.homepage-purge:home', 'test.homepage-purge', $homepage->snapshot()['revision']);
+    $installer->purge('test.homepage-purge', 1, 'PURGE test.homepage-purge');
+    $check($homepage->snapshot()['provider'] === 'core.theme' && $homepage->lease('test.homepage-purge') === null, 'Native permanent purge restores the homepage and removes its lease.');
 
     frontend_extension_boundary_tests($check, $root);
     $contract = PublicApiRegistry::contract('frontend.extensions');

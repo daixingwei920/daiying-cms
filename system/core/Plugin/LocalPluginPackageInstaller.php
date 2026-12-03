@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms\Core\Plugin;
 
 use Cms\Core\Audit\AuditLogger;
+use Cms\Core\Homepage\HomepageSelection;
 use Cms\Core\Market\MarketInstallLock;
 use Cms\Core\Market\MarketInstallRepository;
 use Cms\Core\Update\ActiveReleaseResolver;
@@ -323,6 +324,7 @@ final class LocalPluginPackageInstaller
             ':removed_at' => gmdate('c'),
             ':updated_at' => gmdate('c'),
         ]);
+        $this->syncHomepageLifecycle($pluginId, false, true);
         $this->pauseTasks($pluginId);
         (new AuditLogger($this->pdo))->record('admin', $adminId, 'plugin.code_uninstalled', ['plugin_id' => $pluginId]);
     }
@@ -340,6 +342,7 @@ final class LocalPluginPackageInstaller
             throw new PluginException('Permanent purge requires second confirmation.');
         }
         $preview = $this->purgePreview($pluginId);
+        $this->syncHomepageLifecycle($pluginId, false, true);
         $this->pdo->prepare('DELETE FROM cms_plugin_data WHERE plugin_id = :plugin_id')->execute([':plugin_id' => $pluginId]);
         $this->pdo->prepare('DELETE FROM cms_plugin_tasks WHERE plugin_id = :plugin_id')->execute([':plugin_id' => $pluginId]);
         $this->pdo->prepare('DELETE FROM cms_plugin_migrations WHERE plugin_id = :plugin_id')->execute([':plugin_id' => $pluginId]);
@@ -1276,6 +1279,15 @@ final class LocalPluginPackageInstaller
     {
         $this->pdo->prepare('UPDATE cms_plugins SET status = :status, updated_at = :updated_at WHERE plugin_id = :plugin_id')
             ->execute([':plugin_id' => $pluginId, ':status' => $status, ':updated_at' => gmdate('c')]);
+        $this->syncHomepageLifecycle($pluginId, $status === PluginLifecycle::ENABLED);
+    }
+
+    private function syncHomepageLifecycle(string $pluginId, bool $enabled, bool $uninstall = false): void
+    {
+        // Older installations can run before the additive homepage migration.
+        if ($this->tableExists('cms_homepage_selection')) {
+            (new HomepageSelection($this->pdo))->lifecycle($pluginId, $enabled, $uninstall);
+        }
     }
 
     private function pauseTasks(string $pluginId): void
