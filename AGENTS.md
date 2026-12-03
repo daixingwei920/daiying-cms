@@ -4,6 +4,12 @@ This file is long-term project context for Codex agents working on Daiying CMS C
 
 Update this file whenever the official Core baseline, clean worktree, release process, or maintenance boundary changes.
 
+## Published Core 1.2.105 (2026-12-02 America/New_York)
+
+- Core 1.2.105 is published on GitHub and official stable at immutable `v1.2.105` / `a228c76c7c05b8b6143f4eb3c727e1c960ed4a4f`. Native plugin disable/enable/uninstall/purge now synchronizes selected homepage leases. No new migration or public API; Core 1.2.80 and PHP 8.3 floors remain.
+- Full supported matrix 264, signed parity 647, PHP 8.3/8.5 signed native upgrade/rollback/retry 71 each, update HTTP 32 each, fresh install HTTP 9 each, and public download/signature checks passed. Installer SHA-256 `49d7ae28ebade323f7e90b2115474f67bb61ce01cbf3bc0cf82f4401dbfda761`; update SHA-256 `48b3ed5fbfe3bcc09b4838dccfe902dd4b6475599e4a9af6a55cd3bd55a6d17f`.
+- Distribution backup and protected-state checks passed. No production CMS site upgrade or independent Slingshot plugin publication. Keep the tag/artifacts frozen and private signing keys server-only. See `docs/CORE_1.2.105_PUBLICATION_REPORT.md`.
+
 ## Published Core 1.2.102 (2026-11-21 UTC)
 
 - PR111 is published on GitHub and official stable at immutable `v1.2.102` / `7004f868211df4e5643213a43c08b2b9dc0bb542`: crawler source evidence, sidebar trim and minimal bundled restaurant/Commerce compatibility. Existing installed business plugins are excluded from the Core update ZIP. No new migration or public API; Core1.2.80/PHP8.3 floors remain.
