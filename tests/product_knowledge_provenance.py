@@ -96,6 +96,9 @@ class KnowledgeProvenance(unittest.TestCase):
             self.assertNotIn(rid, exported)
 
     def test_published_release_evidence_is_preserved(self):
+        published104 = json.loads(subprocess.check_output(['git', 'show', '1f370140c7c46cd1b638a1a7dc80acb43977b07e:' + product.NAME + '.json'], cwd=ROOT, text=True))
+        self.assertEqual(self.package['published_104_acceptance_evidence'], published104['candidate_evidence'])
+        self.assertEqual(self.package['release_evidence'], published104['release_evidence'])
         published193 = json.loads(subprocess.check_output(['git', 'show', 'fca2464fbd879956532839a345a8362c282b3695:' + product.NAME + '.json'], cwd=ROOT, text=True))
         published194 = json.loads(subprocess.check_output(['git', 'show', '75ad39cb12008e1aa8195f5dfec5620c128e3393:' + product.NAME + '.json'], cwd=ROOT, text=True))
         published195 = json.loads(subprocess.check_output(['git', 'show', '8964902b11a07d6623037e14c01974c08ebe23e8:' + product.NAME + '.json'], cwd=ROOT, text=True))
