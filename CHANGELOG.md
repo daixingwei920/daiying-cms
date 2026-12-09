@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.107 (release candidate)
+
+- Skip unchanged scheduled task registrations and healthy plugin diagnostic writes. Defer transient SQLite contention during plugin startup without increasing failure counts. Preserve existing task schedules, schema and public APIs.
+
 ## 1.2.106 (release candidate)
 
 - Use distinct PDO bindings for the scheduler's due-time and lease-expiry comparisons. MySQL native prepares can dispatch due tasks again. Both checks use the same UTC timestamp. There is no schema or scheduler API change.
