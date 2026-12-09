@@ -4,6 +4,11 @@ This file is long-term project context for Codex agents working on Daiying CMS C
 
 Update this file whenever the official Core baseline, clean worktree, release process, or maintenance boundary changes.
 
+## Published Core 1.2.107 (2026-12-08 America/New_York)
+
+- GitHub and the official stable channel serve immutable tag `v1.2.107` at `7face455b3dd5604849e3bda46438f73cfffc9f6`. Unchanged scheduler definitions and healthy plugin diagnostics avoid redundant writes. SQLite startup contention does not count toward plugin auto-disable.
+- 266 supported regression steps, 647 signed parity checks, isolated PHP 8.3/8.5 native update/rollback/retry and HTTP installation passed. Official distribution and the novel site were backed up before their respective changes. The approved site upgrade was limited to `book.daixingwei.cn`. See `docs/CORE_1.2.107_PUBLICATION_REPORT.md`.
+
 ## Published Core 1.2.105 (2026-12-02 America/New_York)
 
 - Core 1.2.105 is published on GitHub and official stable at immutable `v1.2.105` / `a228c76c7c05b8b6143f4eb3c727e1c960ed4a4f`. Native plugin disable/enable/uninstall/purge now synchronizes selected homepage leases. No new migration or public API; Core 1.2.80 and PHP 8.3 floors remain.
