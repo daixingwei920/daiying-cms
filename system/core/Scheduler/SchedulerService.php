@@ -6,6 +6,7 @@ namespace Cms\Core\Scheduler;
 
 use Cms\Core\Security\SecretRedactor;
 use PDO;
+use PDOException;
 
 final class SchedulerService
 {
@@ -16,31 +17,46 @@ final class SchedulerService
     public function register(ScheduledTask $task): void
     {
         $now = gmdate('c');
+        $definition = [
+            ':task_id' => $task->taskId,
+            ':owner' => $task->owner,
+            ':interval_seconds' => $task->intervalSeconds,
+            ':payload_json' => $this->json($task->payload),
+            ':enabled' => $task->enabled ? 1 : 0,
+        ];
         $existing = $this->find($task->taskId);
-        if ($existing !== null) {
-            $this->pdo->prepare('UPDATE cms_core_scheduled_tasks SET owner = :owner, interval_seconds = :interval_seconds, payload_json = :payload_json, enabled = :enabled, updated_at = :updated_at WHERE task_id = :task_id')
-                ->execute([
-                    ':task_id' => $task->taskId,
-                    ':owner' => $task->owner,
-                    ':interval_seconds' => $task->intervalSeconds,
-                    ':payload_json' => $this->json($task->payload),
-                    ':enabled' => $task->enabled ? 1 : 0,
-                    ':updated_at' => $now,
-                ]);
+        if ($existing === null) {
+            try {
+                $this->pdo->prepare('INSERT INTO cms_core_scheduled_tasks (task_id, owner, interval_seconds, payload_json, enabled, next_run_at, created_at, updated_at) VALUES (:task_id, :owner, :interval_seconds, :payload_json, :enabled, :next_run_at, :created_at, :updated_at)')
+                    ->execute($definition + [
+                        ':next_run_at' => gmdate('c', time() + $task->intervalSeconds),
+                        ':created_at' => $now,
+                        ':updated_at' => $now,
+                    ]);
+                return;
+            } catch (PDOException $exception) {
+                // Another process may have registered this task after the lookup.
+                $driverCode = (int) ($exception->errorInfo[1] ?? 0);
+                $duplicate = match ($this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)) {
+                    'sqlite' => $driverCode === 19 || $driverCode === 2067,
+                    'mysql' => $driverCode === 1062,
+                    default => false,
+                };
+                if (!$duplicate || ($existing = $this->find($task->taskId)) === null) {
+                    throw $exception;
+                }
+            }
+        }
+
+        if ($existing['owner'] === $task->owner
+            && (int) $existing['interval_seconds'] === $task->intervalSeconds
+            && $existing['payload_json'] === $definition[':payload_json']
+            && (int) $existing['enabled'] === $definition[':enabled']) {
             return;
         }
 
-        $this->pdo->prepare('INSERT INTO cms_core_scheduled_tasks (task_id, owner, interval_seconds, payload_json, enabled, next_run_at, created_at, updated_at) VALUES (:task_id, :owner, :interval_seconds, :payload_json, :enabled, :next_run_at, :created_at, :updated_at)')
-            ->execute([
-                ':task_id' => $task->taskId,
-                ':owner' => $task->owner,
-                ':interval_seconds' => $task->intervalSeconds,
-                ':payload_json' => $this->json($task->payload),
-                ':enabled' => $task->enabled ? 1 : 0,
-                ':next_run_at' => gmdate('c', time() + $task->intervalSeconds),
-                ':created_at' => $now,
-                ':updated_at' => $now,
-            ]);
+        $this->pdo->prepare('UPDATE cms_core_scheduled_tasks SET owner = :owner, interval_seconds = :interval_seconds, payload_json = :payload_json, enabled = :enabled, updated_at = :updated_at WHERE task_id = :task_id')
+            ->execute($definition + [':updated_at' => $now]);
     }
 
     /** @return array<string,mixed>|null */
@@ -49,6 +65,7 @@ final class SchedulerService
         $stmt = $this->pdo->prepare('SELECT * FROM cms_core_scheduled_tasks WHERE task_id = :task_id LIMIT 1');
         $stmt->execute([':task_id' => $taskId]);
         $row = $stmt->fetch();
+        $stmt->closeCursor();
 
         return is_array($row) ? $row : null;
     }
