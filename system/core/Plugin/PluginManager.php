@@ -23,6 +23,7 @@ use Cms\Core\Queue\QueueService;
 use Cms\Core\Scheduler\SchedulerService;
 use Cms\Core\Webhook\WebhookService;
 use PDO;
+use PDOException;
 
 final class PluginManager
 {
@@ -182,8 +183,18 @@ final class PluginManager
     {
         $count = 0;
         $manifests = $this->discover();
-        $stmt = $this->pdo->query('SELECT plugin_id, status FROM cms_plugins');
-        foreach ($stmt->fetchAll() as $row) {
+        $columns = $this->columns('cms_plugins');
+        $diagnostics = ['runtime_status', 'runtime_failure_count', 'runtime_error_summary'];
+        $hasCircuitBreaker = count(array_intersect($diagnostics, $columns)) === count($diagnostics)
+            && in_array('cms_plugin_runtime_failures', $this->tableNames(), true);
+        $fields = ['plugin_id', 'status', ...array_intersect(['last_error'], $columns)];
+        if ($hasCircuitBreaker) {
+            $fields = [...$fields, ...$diagnostics];
+        }
+        $stmt = $this->pdo->query('SELECT ' . implode(', ', $fields) . ' FROM cms_plugins');
+        $rows = $stmt->fetchAll();
+        $stmt->closeCursor();
+        foreach ($rows as $row) {
             $pluginId = (string) $row['plugin_id'];
             if ((string) $row['status'] !== PluginLifecycle::ENABLED || !isset($manifests[$pluginId])) {
                 continue;
@@ -199,20 +210,41 @@ final class PluginManager
 
             try {
                 $this->boot($manifests[$pluginId]);
-                $this->recordLastError($pluginId, null);
-                if (in_array('runtime_status', $this->columns('cms_plugins'), true) && in_array('cms_plugin_runtime_failures', $this->tableNames(), true)) {
-                    (new PluginCircuitBreaker($this->pdo, $this->logger))->recordSuccess($pluginId);
+                if (($row['last_error'] ?? null) !== null) {
+                    $this->recordLastError($pluginId, null);
+                }
+                if ($hasCircuitBreaker && ($row['runtime_status'] !== 'OK'
+                    || (int) $row['runtime_failure_count'] !== 0 || $row['runtime_error_summary'] !== null)) {
+                    try {
+                        (new PluginCircuitBreaker($this->pdo, $this->logger))->recordSuccess($pluginId);
+                    } catch (PDOException $exception) {
+                        if (!$this->isSqliteContention($exception)) {
+                            throw $exception;
+                        }
+                        $this->logger->warning('Plugin diagnostic reset deferred by SQLite contention', [
+                            'source' => 'Plugin',
+                            'plugin_id' => $pluginId,
+                        ]);
+                    }
                 }
                 $count++;
             } catch (\Throwable $exception) {
                 $this->runtime?->removeHomepageProviders($pluginId);
                 $this->runtime?->removeSitemaps($pluginId);
+                if ($this->isSqliteContention($exception)) {
+                    $this->logger->warning('Plugin bootstrap deferred by SQLite contention', [
+                        'source' => 'Plugin',
+                        'plugin_id' => $pluginId,
+                        'error' => $exception->getMessage(),
+                    ]);
+                    continue;
+                }
                 $this->logger->error('Plugin boot failed; quarantining plugin', [
                     'source' => 'Plugin',
                     'plugin_id' => $pluginId,
                     'error' => $exception->getMessage(),
                 ]);
-                if (in_array('runtime_status', $this->columns('cms_plugins'), true) && in_array('cms_plugin_runtime_failures', $this->tableNames(), true)) {
+                if ($hasCircuitBreaker) {
                     (new PluginCircuitBreaker($this->pdo, $this->logger))->recordFailure($pluginId, $manifests[$pluginId]->version, 'bootstrap', 'plugin.php', $exception);
                 } else {
                     $this->setStatus($pluginId, PluginLifecycle::QUARANTINED);
@@ -221,6 +253,15 @@ final class PluginManager
         }
 
         return $count;
+    }
+
+    private function isSqliteContention(\Throwable $exception): bool
+    {
+        if (!$exception instanceof PDOException || $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
+            return false;
+        }
+        // Extended SQLite result codes retain the primary code in the low byte.
+        return in_array(((int) ($exception->errorInfo[1] ?? 0)) & 0xff, [5, 6], true);
     }
 
     /** @return list<string> */
