@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.108 (release candidate)
+
+- Allow fresh MariaDB installations to complete the frozen SEO lookup migration with a non-unique URL prefix index. Preserve full URL matching, compatible existing indexes, historical migration files, and public APIs.
+
 ## 1.2.107 (release candidate)
 
 - Skip unchanged scheduled task registrations and healthy plugin diagnostic writes. Defer transient SQLite contention during plugin startup without increasing failure counts. Preserve existing task schedules, schema and public APIs.

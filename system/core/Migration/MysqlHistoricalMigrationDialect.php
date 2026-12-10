@@ -11,8 +11,10 @@ use RuntimeException;
 /** Exact, frozen Core migration adapters. No SQL rewriting or unknown migration fallback. */
 final class MysqlHistoricalMigrationDialect
 {
+    private const SEO_METRICS_MIGRATION = '2026_10_03_000003_seo_search_engine_p3';
+
     private const CHECKSUMS = [
-        '2026_10_03_000003_seo_search_engine_p3' => '8880ff45d607b92f43cf1592d777a5c8e562869cb208816b1f5d8c426ff5be49',
+        self::SEO_METRICS_MIGRATION => '8880ff45d607b92f43cf1592d777a5c8e562869cb208816b1f5d8c426ff5be49',
         '2026_09_08_000006_ai_foundation_v1' => 'bc37b3fc993c0095885fee21066c5fa59b8cd4034020e92b9a35ad9a5caa1783',
         '2026_08_30_000001_cms_site_license_client_schema' => 'b5e8b1eade5d8663235991820506aa71b242b8a3cb5b4481ac5a2cc50cc18a8b',
         '2026_08_30_000002_review_submission_client_schema' => 'e1415d9cffdfc7f08ebf5a0437308a61d048c685f3139ad16f7324d6768b74e5',
@@ -29,14 +31,16 @@ final class MysqlHistoricalMigrationDialect
             throw new RuntimeException('Frozen MySQL migration source checksum mismatch: ' . $id);
         }
         $version = (string) $pdo->query('SELECT VERSION()')->fetchColumn();
-        if (stripos($version, 'MariaDB') !== false) {
-            return false; // Preserve the existing MariaDB path; this adapter is MySQL-only.
+        $mariaDb = stripos($version, 'MariaDB') !== false;
+        // MariaDB requires the prefix index too. The other adapters address MySQL-only DDL.
+        if ($mariaDb && $id !== self::SEO_METRICS_MIGRATION) {
+            return false;
         }
-        if (version_compare($version, '8.0.13', '<')) {
+        if (!$mariaDb && version_compare($version, '8.0.13', '<')) {
             throw new RuntimeException('Historical MySQL dialect requires MySQL >= 8.0.13.');
         }
-        if ($id === '2026_10_03_000003_seo_search_engine_p3') {
-            self::seoMetrics($pdo);
+        if ($id === self::SEO_METRICS_MIGRATION) {
+            self::seoMetrics($pdo, $mariaDb);
         } elseif ($id === '2026_09_08_000006_ai_foundation_v1') {
             self::aiFoundation($pdo);
         } elseif ($id === '2026_08_30_000001_cms_site_license_client_schema') {
@@ -77,7 +81,7 @@ final class MysqlHistoricalMigrationDialect
         return true;
     }
 
-    private static function seoMetrics(PDO $pdo): void
+    private static function seoMetrics(PDO $pdo, bool $mariaDb): void
     {
         $stmt = $pdo->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cms_seo_keyword_metrics'");
         if ((int) $stmt->fetchColumn() === 0) {
@@ -91,13 +95,20 @@ final class MysqlHistoricalMigrationDialect
             throw new RuntimeException('Existing MySQL SEO url_path is incompatible.');
         }
         // A non-unique prefix index preserves the full 512-character value and exact SQL filtering.
-        $rows = $pdo->query("SELECT COLUMN_NAME, SUB_PART, NON_UNIQUE FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cms_seo_keyword_metrics' AND INDEX_NAME = 'cms_seo_keyword_metrics_p3_lookup_idx' ORDER BY SEQ_IN_INDEX")->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $pdo->query("SELECT COLUMN_NAME, SUB_PART, NON_UNIQUE, INDEX_TYPE FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cms_seo_keyword_metrics' AND INDEX_NAME = 'cms_seo_keyword_metrics_p3_lookup_idx' ORDER BY SEQ_IN_INDEX")->fetchAll(PDO::FETCH_ASSOC);
         if ($rows === []) {
             $pdo->exec('CREATE INDEX cms_seo_keyword_metrics_p3_lookup_idx ON cms_seo_keyword_metrics (keyword, url_path(191), search_engine, period_start, period_end, source)');
-        } elseif (array_column($rows, 'COLUMN_NAME') !== ['keyword', 'url_path', 'search_engine', 'period_start', 'period_end', 'source']
-            || array_column($rows, 'SUB_PART') !== [null, 191, null, null, null, null]
-            || array_filter($rows, static fn (array $row): bool => (int) $row['NON_UNIQUE'] !== 1) !== []) {
-            throw new RuntimeException('Existing MySQL SEO lookup index is incompatible.');
+            return;
+        }
+
+        $prefixLengths = array_map(static fn (array $row): ?int => $row['SUB_PART'] === null ? null : (int) $row['SUB_PART'], $rows);
+        $compatiblePrefix = $prefixLengths === [null, 191, null, null, null, null];
+        // Some existing MariaDB schemas already fit the full index, for example with a narrower character set.
+        $legacyFullIndex = $mariaDb && $prefixLengths === [null, null, null, null, null, null];
+        if (array_column($rows, 'COLUMN_NAME') !== ['keyword', 'url_path', 'search_engine', 'period_start', 'period_end', 'source']
+            || (!$compatiblePrefix && !$legacyFullIndex)
+            || array_filter($rows, static fn (array $row): bool => (int) $row['NON_UNIQUE'] !== 1 || $row['INDEX_TYPE'] !== 'BTREE') !== []) {
+            throw new RuntimeException('Existing MySQL/MariaDB SEO lookup index is incompatible.');
         }
     }
 
