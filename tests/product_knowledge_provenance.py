@@ -28,6 +28,28 @@ class KnowledgeProvenance(unittest.TestCase):
     def tearDownClass(cls):
         cls.temp.cleanup()
 
+    def historic_release_head(self):
+        release = self.package['release_evidence']
+        if release['version'] != '1.2.109':
+            return release
+        self.assertEqual(release['commit'], subprocess.check_output(
+            ['git', 'rev-parse', 'v1.2.109^{commit}'], cwd=ROOT, text=True).strip())
+        self.assertEqual(release['status'], 'PUBLISHED')
+        self.assertFalse(release['consumer_imported'])
+        self.assertNotIn('production_deployed', release)
+        predecessor = release['previous_stable']
+        history = dict(predecessor)
+        old = history.pop('previous_stable')
+        self.assertEqual(history, self.package['published_core108_evidence'])
+        self.assertEqual(history['commit'], subprocess.check_output(
+            ['git', 'rev-parse', 'v1.2.108^{commit}'], cwd=ROOT, text=True).strip())
+        prior = json.loads(subprocess.check_output(
+            ['git', 'show', 'v1.2.109:' + product.NAME + '.json'], cwd=ROOT, text=True))
+        self.assertEqual(old, prior['release_evidence'])
+        self.assertEqual(self.package['prepublication_core109_candidate_evidence'],
+                         prior['candidate_evidence'])
+        return old
+
     def test_pinned_source_validates_with_strict_worktree_check(self):
         self.assertGreater(product.validate(self.package, root=self.root), 0)
 
@@ -98,7 +120,7 @@ class KnowledgeProvenance(unittest.TestCase):
     def test_published_release_evidence_is_preserved(self):
         published104 = json.loads(subprocess.check_output(['git', 'show', '1f370140c7c46cd1b638a1a7dc80acb43977b07e:' + product.NAME + '.json'], cwd=ROOT, text=True))
         self.assertEqual(self.package['published_104_acceptance_evidence'], published104['candidate_evidence'])
-        release104 = self.package['release_evidence']
+        release104 = self.historic_release_head()
         if release104['version'] == '1.2.105':
             self.assertEqual(release104['commit'], subprocess.check_output(['git', 'rev-parse', 'v1.2.105^{commit}'], cwd=ROOT, text=True).strip())
             release104 = release104['previous_stable']
@@ -111,7 +133,7 @@ class KnowledgeProvenance(unittest.TestCase):
         self.assertEqual(self.package['published_196_acceptance_evidence'], published196['candidate_evidence'])
         published100 = json.loads(subprocess.check_output(['git', 'show', 'aeaf942fafb14cd16268c75f2b259ec55b3769a9:' + product.NAME + '.json'], cwd=ROOT, text=True))
         self.assertEqual(self.package['published_100_acceptance_evidence'], published100['candidate_evidence'])
-        evidence194 = self.package['release_evidence']
+        evidence194 = self.historic_release_head()
         if evidence194['version'] == '1.2.105':
             self.assertEqual(evidence194['commit'], subprocess.check_output(['git', 'rev-parse', 'v1.2.105^{commit}'], cwd=ROOT, text=True).strip())
             self.assertEqual(evidence194['previous_stable']['version'], '1.2.104')
