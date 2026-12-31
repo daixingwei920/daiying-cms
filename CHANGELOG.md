@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.109 (release candidate)
+
+- Align market ordinary package upload and expanded-size limits to 500,000,000 bytes. Stream package download, verification and extraction while preserving existing authorization, digest and path checks. Extend ordinary review submission timeout and reject oversized uploads before sending.
+- Add version-bound independent market resource attachments with signed descriptors, explicit buyer authorization, private streamed downloads and exact size/hash verification. Existing packages without attachments remain compatible. Do not install resource attachments as executable plugin or theme packages.
+- Production market service prerequisites and normal release gates remain separate. Large executable source remains subject to independent review and bounded processing.
+
 ## 1.2.108 (release candidate)
 
 - Allow fresh MariaDB installations to complete the frozen SEO lookup migration with a non-unique URL prefix index. Preserve full URL matching, compatible existing indexes, historical migration files, and public APIs.
