@@ -3947,7 +3947,7 @@ final class AdminController
             if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
                 throw new \RuntimeException('ZIP 上传失败。');
             }
-            if ((int) ($file['size'] ?? 0) > 10485760) {
+            if ((int) ($file['size'] ?? 0) > LocalPluginPackageInstaller::MAX_ZIP_BYTES) {
                 throw new \RuntimeException('ZIP 文件超过大小限制。');
             }
             $tmpDir = $this->root() . '/storage/plugin-installs/uploads';

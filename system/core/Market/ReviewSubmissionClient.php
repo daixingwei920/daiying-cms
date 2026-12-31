@@ -17,6 +17,10 @@ final class ReviewSubmissionClient
     {
         $this->requireCurl();
         $url = rtrim($this->baseUrl, '/') . '/api/v1/review/submissions';
+        $size = is_file($file['tmp_name']) ? filesize($file['tmp_name']) : false;
+        if ($size === false || $size > 500000000) {
+            throw new MarketException('审核安装包不存在或超过 500 MB。');
+        }
         $payload = $fields;
         $payload['package'] = new \CURLFile($file['tmp_name'], $file['type'] ?? 'application/zip', $file['name']);
 
@@ -51,7 +55,7 @@ final class ReviewSubmissionClient
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT => 60,
+            CURLOPT_TIMEOUT => $method === 'POST' ? 900 : 60,
             CURLOPT_HEADER => false,
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_CUSTOMREQUEST => $method,

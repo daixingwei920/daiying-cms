@@ -18,6 +18,7 @@ use ZipArchive;
 
 final class MarketPackageInstaller
 {
+    private const MAX_MARKET_PACKAGE_BYTES = 500000000;
     public function __construct(private readonly string $rootPath)
     {
     }
@@ -290,6 +291,10 @@ final class MarketPackageInstaller
             throw new MarketException('ZipArchive extension is required for market packages.');
         }
 
+        $packageBytes = filesize($zipPath);
+        if ($packageBytes === false || $packageBytes > self::MAX_MARKET_PACKAGE_BYTES) {
+            throw new MarketException('Market package exceeds 500 MB.');
+        }
         $zipHash = hash_file('sha256', $zipPath);
         if (!is_string($zipHash)) {
             throw new MarketException('Unable to hash market package.');
@@ -303,6 +308,12 @@ final class MarketPackageInstaller
             throw new MarketException('Unable to open market package.');
         }
 
+        try {
+            $this->assertExpandedCapacity($zip);
+        } catch (\Throwable $exception) {
+            $zip->close();
+            throw $exception;
+        }
         $manifestJson = $zip->getFromName('market-package.json');
         $decoded = json_decode(is_string($manifestJson) ? $manifestJson : '', true);
         if (is_array($decoded)) {
@@ -324,8 +335,7 @@ final class MarketPackageInstaller
                 $zip->close();
                 throw new MarketException('Market package contains undeclared file: ' . $name);
             }
-            $content = $zip->getFromIndex($i);
-            if (!is_string($content) || hash('sha256', $content) !== $manifest->files[$manifestPath]) {
+            if ($this->hashZipEntry($zip, $i) !== $manifest->files[$manifestPath]) {
                 $zip->close();
                 throw new MarketException('Market package file hash mismatch: ' . $name);
             }
@@ -352,18 +362,73 @@ final class MarketPackageInstaller
                 $zip->close();
                 throw new MarketException('Market package contains undeclared file: ' . $name);
             }
-            $content = $zip->getFromIndex($i);
-            if (!is_string($content)) {
-                $zip->close();
-                throw new MarketException('Unable to read market package file: ' . $name);
-            }
             $target = $staging . '/' . $manifestPath;
             if (!is_dir(dirname($target))) {
                 mkdir(dirname($target), 0755, true);
             }
-            file_put_contents($target, $content);
+            $expected = $this->zipEntrySize($zip, $i);
+            $input = $zip->getStreamIndex($i);
+            $output = $input === false ? false : @fopen($target, 'wb');
+            if ($input === false || $output === false) {
+                if (is_resource($input)) { fclose($input); }
+                $zip->close();
+                throw new MarketException('Unable to read market package file: ' . $name);
+            }
+            try {
+                $written = stream_copy_to_stream($input, $output, $expected + 1);
+                if ($written !== $expected || !feof($input) || !fflush($output)) {
+                    throw new MarketException('Unable to fully read market package file: ' . $name);
+                }
+            } finally {
+                fclose($output);
+                fclose($input);
+            }
+            if (hash_file('sha256', $target) !== $manifest->files[$manifestPath]) {
+                $zip->close();
+                throw new MarketException('Market package file hash mismatch: ' . $name);
+            }
         }
         $zip->close();
+    }
+
+    private function zipEntrySize(ZipArchive $zip, int $index): int
+    {
+        $stat = $zip->statIndex($index);
+        $size = is_array($stat) ? ($stat['size'] ?? null) : null;
+        if (!is_int($size) || $size < 0 || $size > self::MAX_MARKET_PACKAGE_BYTES) {
+            throw new MarketException('Market package entry size is invalid or exceeds capacity.');
+        }
+        return $size;
+    }
+
+    private function assertExpandedCapacity(ZipArchive $zip): void
+    {
+        $total = 0;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $total += $this->zipEntrySize($zip, $i);
+            if ($total > self::MAX_MARKET_PACKAGE_BYTES) {
+                throw new MarketException('Market package expanded size exceeds 500 MB.');
+            }
+        }
+    }
+
+    private function hashZipEntry(ZipArchive $zip, int $index): string
+    {
+        $expected = $this->zipEntrySize($zip, $index);
+        $input = $zip->getStreamIndex($index);
+        if ($input === false) {
+            throw new MarketException('Unable to read market package entry.');
+        }
+        try {
+            $hash = hash_init('sha256');
+            $bytes = hash_update_stream($hash, $input, $expected + 1);
+            if ($bytes !== $expected || !feof($input)) {
+                throw new MarketException('Unable to fully read market package entry.');
+            }
+            return hash_final($hash);
+        } finally {
+            fclose($input);
+        }
     }
 
     private function manifestFromExtensionPackage(ZipArchive $zip): ?MarketPackageManifest
@@ -385,14 +450,10 @@ final class MarketPackageInstaller
             if ($manifestPath === null) {
                 throw new MarketException('Market package contains undeclared file: ' . $name);
             }
-            $content = $zip->getFromIndex($i);
-            if (!is_string($content)) {
-                throw new MarketException('Unable to read market package file: ' . $name);
-            }
             if (!str_starts_with($manifestPath, $prefix)) {
                 throw new MarketException('Market package contains unsafe path: ' . $name);
             }
-            $files[$manifestPath] = hash('sha256', $content);
+            $files[$manifestPath] = $this->hashZipEntry($zip, $i);
         }
 
         $manifest = $located['manifest'];
