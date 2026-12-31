@@ -1,7 +1,7 @@
 {
   "knowledge_version": "DAIYING_CMS_AI_PRODUCT_KNOWLEDGE_V1",
-  "verified_version": "1.2.108",
-  "last_verified_at": "2026-12-09",
+  "verified_version": "1.2.109",
+  "last_verified_at": "2026-12-31",
   "records": [
     {
       "id": "install.web_installer",
@@ -31,9 +31,9 @@
           "line_end": 171
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -69,9 +69,9 @@
           "line_end": 151
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -107,9 +107,9 @@
           "line_end": 3
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -146,14 +146,14 @@
         },
         {
           "path": "system/core/Bootstrap/Application.php",
-          "sha256": "527fe04ea75a8b720c45078db484ba258619cf6aa8ba2f9a7a4c50c44e8dd177",
+          "sha256": "cc60271160c823a8eefdef9e9c5500277aed1cb8003805541b25e6b26285adc4",
           "line_start": 619,
           "line_end": 619
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -178,7 +178,7 @@
       "source_evidence": [
         {
           "path": "system/core/Bootstrap/Application.php",
-          "sha256": "527fe04ea75a8b720c45078db484ba258619cf6aa8ba2f9a7a4c50c44e8dd177",
+          "sha256": "cc60271160c823a8eefdef9e9c5500277aed1cb8003805541b25e6b26285adc4",
           "line_start": 584,
           "line_end": 584
         },
@@ -189,9 +189,9 @@
           "line_end": 50
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -227,9 +227,9 @@
           "line_end": 47
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -254,7 +254,7 @@
       "source_evidence": [
         {
           "path": "system/core/Bootstrap/Application.php",
-          "sha256": "527fe04ea75a8b720c45078db484ba258619cf6aa8ba2f9a7a4c50c44e8dd177",
+          "sha256": "cc60271160c823a8eefdef9e9c5500277aed1cb8003805541b25e6b26285adc4",
           "line_start": 536,
           "line_end": 536
         },
@@ -265,9 +265,9 @@
           "line_end": 94
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -292,7 +292,7 @@
       "source_evidence": [
         {
           "path": "system/core/Bootstrap/Application.php",
-          "sha256": "527fe04ea75a8b720c45078db484ba258619cf6aa8ba2f9a7a4c50c44e8dd177",
+          "sha256": "cc60271160c823a8eefdef9e9c5500277aed1cb8003805541b25e6b26285adc4",
           "line_start": 543,
           "line_end": 543
         },
@@ -303,9 +303,9 @@
           "line_end": 348
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -330,7 +330,7 @@
       "source_evidence": [
         {
           "path": "system/core/Bootstrap/Application.php",
-          "sha256": "527fe04ea75a8b720c45078db484ba258619cf6aa8ba2f9a7a4c50c44e8dd177",
+          "sha256": "cc60271160c823a8eefdef9e9c5500277aed1cb8003805541b25e6b26285adc4",
           "line_start": 441,
           "line_end": 441
         },
@@ -347,9 +347,9 @@
           "line_end": 7
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -385,9 +385,9 @@
           "line_end": 48
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -412,7 +412,7 @@
       "source_evidence": [
         {
           "path": "system/core/Bootstrap/Application.php",
-          "sha256": "527fe04ea75a8b720c45078db484ba258619cf6aa8ba2f9a7a4c50c44e8dd177",
+          "sha256": "cc60271160c823a8eefdef9e9c5500277aed1cb8003805541b25e6b26285adc4",
           "line_start": 511,
           "line_end": 511
         },
@@ -435,9 +435,9 @@
           "line_end": 25
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -473,9 +473,9 @@
           "line_end": 628
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -511,9 +511,9 @@
           "line_end": 5
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -544,14 +544,14 @@
         },
         {
           "path": "system/core/Bootstrap/Application.php",
-          "sha256": "527fe04ea75a8b720c45078db484ba258619cf6aa8ba2f9a7a4c50c44e8dd177",
+          "sha256": "cc60271160c823a8eefdef9e9c5500277aed1cb8003805541b25e6b26285adc4",
           "line_start": 596,
           "line_end": 596
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -593,9 +593,9 @@
           "line_end": 3
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
       "review_status": "SOURCE_REVIEWED",
@@ -630,9 +630,9 @@
           "line_end": 3
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "confidence": "high",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
@@ -662,9 +662,9 @@
           "line_end": 3
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "confidence": "high",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
@@ -689,9 +689,9 @@
       "source_evidence": [
         {
           "path": "CHANGELOG.md",
-          "sha256": "139ecf3caa98f3e766ad96935a12a5cb50134557b632be439fe1035d78d2a947",
-          "line_start": 213,
-          "line_end": 213
+          "sha256": "3cebd756c19bc1618c7048dc7cadd8a65e6def94e5d73a4130043abf5ec6a741",
+          "line_start": 219,
+          "line_end": 219
         },
         {
           "path": "system/core/Migration/MysqlHistoricalMigrationDialect.php",
@@ -700,9 +700,9 @@
           "line_end": 12
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "confidence": "high",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
@@ -738,9 +738,9 @@
           "line_end": 11
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "confidence": "high",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
@@ -765,15 +765,15 @@
       "source_evidence": [
         {
           "path": "CHANGELOG.md",
-          "sha256": "139ecf3caa98f3e766ad96935a12a5cb50134557b632be439fe1035d78d2a947",
-          "line_start": 216,
-          "line_end": 216
+          "sha256": "3cebd756c19bc1618c7048dc7cadd8a65e6def94e5d73a4130043abf5ec6a741",
+          "line_start": 222,
+          "line_end": 222
         },
         {
           "path": "CHANGELOG.md",
-          "sha256": "139ecf3caa98f3e766ad96935a12a5cb50134557b632be439fe1035d78d2a947",
-          "line_start": 217,
-          "line_end": 217
+          "sha256": "3cebd756c19bc1618c7048dc7cadd8a65e6def94e5d73a4130043abf5ec6a741",
+          "line_start": 223,
+          "line_end": 223
         },
         {
           "path": "docs/release/1.2.82-upgrade-support.md",
@@ -782,9 +782,9 @@
           "line_end": 4
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "confidence": "high",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
@@ -820,9 +820,9 @@
           "line_end": 11
         }
       ],
-      "verified_version": "1.2.108",
-      "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-      "last_verified_at": "2026-12-09",
+      "verified_version": "1.2.109",
+      "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+      "last_verified_at": "2026-12-31",
       "confidence": "high",
       "implementation_status": "implemented",
       "test_status": "NOT_RUN_THIS_TASK",
@@ -832,10 +832,10 @@
       "enabled_for_customer_service": true
     }
   ],
-  "package_revision": "2026-12-09-core108-mariadb-install-candidate",
+  "package_revision": "2026-12-31-core109-market-resource-candidate",
   "source_repository": "https://github.com/daixingwei920/daiying-cms",
-  "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-  "source_tag": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
+  "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+  "source_tag": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
   "verification_scope": "SOURCE_AND_DOCUMENT_REVIEW_ONLY",
   "release_evidence": {
     "status": "PUBLISHED",
@@ -1120,13 +1120,13 @@
   "release_status": "PUBLISHED",
   "candidate_evidence": {
     "status": "UNPUBLISHED",
-    "base_version": "1.2.107",
-    "candidate_version": "1.2.108",
-    "base_commit": "7face455b3dd5604849e3bda46438f73cfffc9f6",
-    "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
-    "candidate_revision": "mariadb-frozen-seo-migration",
-    "runtime_report": "docs/CORE_1.2.108_PREPARATION_REPORT.md",
-    "owner_decision": "Owner authorizes formal release after its full acceptance gate. Production website upgrades are excluded.",
+    "base_version": "1.2.108",
+    "candidate_version": "1.2.109",
+    "base_commit": "a785313cf25e1ee2a2a4362fa59d7949d9a501c5",
+    "source_commit": "2c318825bff2a56a2df1d460f4d067c68142cfe9",
+    "candidate_revision": "market-500mb-resource-delivery",
+    "runtime_report": "docs/MARKET_RESOURCE_1.2.109_CANDIDATE.md",
+    "owner_decision": "Owner authorizes formal signing and publication only after passing formal gates. No production website upgrades.",
     "production_deployed": false,
     "consumer_imported": false,
     "published_release_evidence_preserved": true
@@ -1546,6 +1546,31 @@
     "production_deployed": false,
     "consumer_imported": false,
     "published_release_evidence_preserved": true
+  },
+  "previous_core108_candidate_evidence": {
+    "status": "UNPUBLISHED",
+    "base_version": "1.2.107",
+    "candidate_version": "1.2.108",
+    "base_commit": "7face455b3dd5604849e3bda46438f73cfffc9f6",
+    "source_commit": "213577dd9cedf71c8e4fe7e36c4ea1b7a3158434",
+    "candidate_revision": "mariadb-frozen-seo-migration",
+    "runtime_report": "docs/CORE_1.2.108_PREPARATION_REPORT.md",
+    "owner_decision": "Owner authorizes formal release after its full acceptance gate. Production website upgrades are excluded.",
+    "production_deployed": false,
+    "consumer_imported": false,
+    "published_release_evidence_preserved": true
+  },
+  "published_core108_evidence": {
+    "status": "PUBLISHED",
+    "version": "1.2.108",
+    "commit": "a785313cf25e1ee2a2a4362fa59d7949d9a501c5",
+    "tag": "v1.2.108",
+    "github_url": "https://github.com/daixingwei920/daiying-cms/releases/tag/v1.2.108",
+    "runtime_report": "docs/CORE_1.2.108_PUBLICATION_REPORT.md",
+    "installer_sha256": "066f12561aedc6642a73406c7e2601d5d68612c909c6b25cb8e0240613f15b42",
+    "update_sha256": "f34cd1c0d6fbaa2c769aeba46a1fc740c1d04f254b93ce901760362158bbe0d0",
+    "production_deployed": false,
+    "consumer_imported": false
   },
   "export_scope": "USER-FACING_ONLY"
 }

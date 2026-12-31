@@ -37,6 +37,7 @@ final class HttpMarketClient implements MarketApiClientInterface, MarketPagedSea
             'channel' => $this->channel,
             'core_version' => $this->coreVersion,
             'php_version' => PHP_VERSION,
+            'resource_protocol' => 'v1',
         ]);
         $payload = $this->requestJson($url, $forceRefresh);
         if (isset($payload['error']) && (string) $payload['error'] !== '') {
@@ -72,6 +73,7 @@ final class HttpMarketClient implements MarketApiClientInterface, MarketPagedSea
             'channel' => $this->channel,
             'core_version' => $this->coreVersion,
             'php_version' => PHP_VERSION,
+            'resource_protocol' => 'v1',
         ]);
         $payload = $this->requestJson($url, $forceRefresh);
         if (isset($payload['error']) && (string) $payload['error'] !== '') {
@@ -87,7 +89,7 @@ final class HttpMarketClient implements MarketApiClientInterface, MarketPagedSea
             throw new MarketException('Market server URL is not configured.');
         }
 
-        $params = ['market_id' => $marketId, 'site_id' => $siteId];
+        $params = ['market_id' => $marketId, 'site_id' => $siteId, 'resource_protocol' => 'v1'];
         if ($licenseKey !== '') {
             $params['license_key'] = $licenseKey;
         }
@@ -117,6 +119,7 @@ final class HttpMarketClient implements MarketApiClientInterface, MarketPagedSea
             'product_id' => $productId,
             'version' => $version,
             'installed_version' => $installedVersion,
+            'resource_protocol' => 'v1',
             'site_id' => $siteId,
             'license_key' => $licenseKey,
         ]);

@@ -19,8 +19,8 @@ use ZipArchive;
 final class LocalPluginPackageInstaller
 {
     private const RESERVED_IDS = ['core', 'cms', 'admin', 'system', 'market', 'official', 'php_cms'];
-    private const MAX_ZIP_BYTES = 10485760;
-    private const MAX_EXTRACT_BYTES = 52428800;
+    public const MAX_ZIP_BYTES = 500000000;
+    private const MAX_EXTRACT_BYTES = 500000000;
     private const MAX_FILES = 500;
     private const MAX_DEPTH = 8;
     private const MIGRATION_STATUSES = ['pending', 'running', 'applied', 'rollback_running', 'rolled_back', 'failed_recoverable', 'rollback_failed'];

@@ -6,6 +6,7 @@ namespace Cms\Core\Market;
 
 final class RemotePackageDownloader
 {
+    private const MAX_PACKAGE_BYTES = 500000000;
     /** @param list<string> $allowedHosts */
     public function __construct(
         private readonly string $targetDir,
@@ -35,21 +36,51 @@ final class RemotePackageDownloader
 
         $target = $this->targetDir . '/remote-' . bin2hex(random_bytes(8)) . '.zip';
         $context = stream_context_create(['http' => ['timeout' => 15, 'follow_location' => 0]]);
-        $content = @file_get_contents($url, false, $context);
-        if (!is_string($content)) {
+        $input = @fopen($url, 'rb', false, $context);
+        if ($input === false) {
             $this->progress?->record($downloadId, 'Failed', ['url' => $url, 'error' => 'read_failed']);
             throw new MarketException('Unable to download package.');
         }
-        if ($expectedSha256 !== '' && !hash_equals($expectedSha256, hash('sha256', $content))) {
+        $output = @fopen($target, 'xb');
+        if ($output === false) {
+            fclose($input);
+            $this->progress?->record($downloadId, 'Failed', ['url' => $url, 'error' => 'write_failed']);
+            throw new MarketException('Unable to save downloaded package.');
+        }
+        $bytes = false;
+        $complete = false;
+        try {
+            $bytes = stream_copy_to_stream($input, $output, self::MAX_PACKAGE_BYTES + 1);
+            // The file stream's optimized copy may not set EOF until a final read.
+            $ended = feof($input) || (is_int($bytes) && $bytes <= self::MAX_PACKAGE_BYTES && fread($input, 1) === '' && feof($input));
+            $complete = is_int($bytes) && $ended && fflush($output);
+        } catch (\Throwable) {
+            $complete = false;
+        } finally {
+            fclose($output);
+            fclose($input);
+        }
+        if (is_int($bytes) && $bytes > self::MAX_PACKAGE_BYTES) {
+            @unlink($target);
+            $this->progress?->record($downloadId, 'Failed', ['url' => $url, 'error' => 'size_limit']);
+            throw new MarketException('Downloaded package exceeds 500 MB.');
+        }
+        if (!$complete) {
+            @unlink($target);
+            $this->progress?->record($downloadId, 'Failed', ['url' => $url, 'error' => 'read_failed']);
+            throw new MarketException('Unable to download package.');
+        }
+        $sha256 = hash_file('sha256', $target);
+        if (!is_string($sha256) || ($expectedSha256 !== '' && !hash_equals($expectedSha256, $sha256))) {
+            @unlink($target);
             $this->progress?->record($downloadId, 'Failed', ['url' => $url, 'error' => 'hash_mismatch']);
             throw new MarketException('Downloaded package hash mismatch.');
         }
-        file_put_contents($target, $content);
         $this->progress?->record($downloadId, 'Completed', [
             'url' => $url,
             'path' => $target,
-            'bytes' => strlen($content),
-            'sha256' => hash('sha256', $content),
+            'bytes' => $bytes,
+            'sha256' => $sha256,
         ]);
 
         return $target;
