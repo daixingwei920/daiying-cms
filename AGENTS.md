@@ -4,6 +4,11 @@ This file is long-term project context for Codex agents working on Daiying CMS C
 
 Update this file whenever the official Core baseline, clean worktree, release process, or maintenance boundary changes.
 
+## Published Core 1.2.109 (2026-12-31 America/New_York)
+
+- GitHub and the official Stable channel serve immutable tag `v1.2.109` at `914de1e1c0ca635b71819d0dc36bfb821879e007`. Ordinary market package and independently reviewed passive attachment capacity is 500,000,000 bytes; bounded streaming download/extraction and version-bound signed resource retrieval retain existing review and entitlement rules. Local direct scans remain subject to per-entry PHP memory/resource constraints. No new migration; Core 1.2.80/PHP 8.3 floors remain.
+- Supported matrix 268/268, signed parity 648/648, native signed PHP 8.3/8.5 upgrade/rollback/retry 71 each, HTTP update 32 each and fresh install 9 each passed. Server-only signing, isolated distribution rehearsal, protected inventory, seven GitHub public asset hashes and official Stable download/signature passed. No website upgrade or independent game publication. Preserve frozen artifacts. See docs/CORE_1.2.109_PUBLICATION_REPORT.md.
+
 ## Published Core 1.2.108 (2026-12-09 America/New_York)
 
 - GitHub and the official Stable channel serve immutable tag v1.2.108 at a785313cf25e1ee2a2a4362fa59d7949d9a501c5. MariaDB fresh-install SEO lookups use a non-unique URL prefix while preserving full URL storage, exact matching, and the frozen migration sources.
