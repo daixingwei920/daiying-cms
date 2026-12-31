@@ -4,6 +4,11 @@ This file is long-term project context for Codex agents working on Daiying CMS C
 
 Update this file whenever the official Core baseline, clean worktree, release process, or maintenance boundary changes.
 
+## Published Core 1.2.108 (2026-12-09 America/New_York)
+
+- GitHub and the official Stable channel serve immutable tag v1.2.108 at a785313cf25e1ee2a2a4362fa59d7949d9a501c5. MariaDB fresh-install SEO lookups use a non-unique URL prefix while preserving full URL storage, exact matching, and the frozen migration sources.
+- 266 supported matrix steps, 647 signed parity checks, native signed PHP 8.3/8.5 upgrade/rollback/retry and HTTP checks, all 57 MariaDB fresh migrations, and the novel plugin single-receipt test passed. Distribution backup/rehearsal and public signature/readback passed. No production site upgrade. See docs/CORE_1.2.108_PUBLICATION_REPORT.md.
+
 ## Published Core 1.2.107 (2026-12-08 America/New_York)
 
 - GitHub and the official stable channel serve immutable tag `v1.2.107` at `7face455b3dd5604849e3bda46438f73cfffc9f6`. Unchanged scheduler definitions and healthy plugin diagnostics avoid redundant writes. SQLite startup contention does not count toward plugin auto-disable.
