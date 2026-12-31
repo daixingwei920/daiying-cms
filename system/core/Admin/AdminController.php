@@ -8395,13 +8395,39 @@ final class AdminController
                 '<tr><th>开发者</th><td>' . View::escape((string) ($versionData['developer_name'] ?? '')) . '</td></tr>' .
                 '<tr><th>价格</th><td>' . View::escape((string) ($versionData['pricing_text'] ?? $versionData['price_label'] ?? 'Free')) . '</td></tr>' .
                 '<tr><th>授权</th><td>' . ((bool) ($versionData['license_required'] ?? false) ? '需要授权' : '免费') . '</td></tr>' .
-                '</tbody></table>' . $this->marketPurchasePanel($versionData) .
+                '</tbody></table>' . $this->marketPurchasePanel($versionData) . $this->marketResourcePanel($versionData) .
                 AdminDataView::raw('原始数据', $detail);
 
             return Response::html(View::page($detailTitle, $body));
         } catch (Throwable $exception) {
             return Response::html(View::page('插件详情', '<h1>插件详情不可用</h1><p class="error">' . View::escape($exception->getMessage()) . '</p><p><a class="button" href="/admin/market/plugins">返回插件市场</a></p>'), 404);
         }
+    }
+
+    private function marketResourcePanel(array $versionData): string
+    {
+        $attachments=$versionData['resource_attachments'] ?? [];
+        if(!is_array($attachments)||$attachments===[]) return '';
+        $product=(string)($versionData['product_id']??'');$market=(string)($versionData['market_id']??'');$version=(string)($versionData['version']??'');
+        $body='<section class="admin-panel"><h2>配套资源</h2><p>资源下载至站点私有目录，不自动安装。请输入或激活合法授权；带有必需标记的附件须完整下载后按站长指南导入。</p>';
+        foreach($attachments as $a){if(!is_array($a))continue;$body.='<p>'.View::escape((string)($a['display_name']??'')).' · '.(int)($a['size_bytes']??0).' B'.(!empty($a['required'])?' · 必需':'').' · SHA256 <code>'.View::escape((string)($a['sha256']??'')).'</code></p><form method="post" action="'.View::escape($this->adminPath('/admin/market/resource-attachment')).'">'.CsrfToken::field().'<input type="hidden" name="market_id" value="'.View::escape($market).'"><input type="hidden" name="product_id" value="'.View::escape($product).'"><input type="hidden" name="version" value="'.View::escape($version).'"><input type="hidden" name="attachment_id" value="'.View::escape((string)($a['attachment_id']??'')).'"><label>未保存授权时输入<input type="password" name="license_key" autocomplete="off"></label><button>下载到站点私有目录</button></form>';}
+        return $body.'</section>';
+    }
+    public function marketResourceAttachment(Request $request): Response
+    {
+        $guard=$this->requireAdmin(); if($guard instanceof Response)return $guard;
+        if(!CsrfToken::verify($request->input('_csrf')))return Response::text('无权执行此操作。',403);
+        try{
+            $marketId=(string)$request->input('market_id','');$product=(string)$request->input('product_id','');$version=(string)$request->input('version','');$id=(string)$request->input('attachment_id','');
+            $d=$this->marketClient()->detail($marketId,$version,true);$v=is_array($d['version']??null)?$d['version']:$d;
+            if(($v['market_id']??'')!==$marketId||($v['product_id']??'')!==$product||($v['version']??'')!==$version||empty($v['license_required']))throw new \Cms\Core\Market\MarketException('资源版本或许可无效。');
+            $available=array_values(array_filter((array)($v['resource_attachments']??[]),static fn($a):bool=>is_array($a)&&($a['attachment_id']??'')===$id));if(count($available)!==1)throw new \Cms\Core\Market\MarketException('资源已变更。');
+            $key=(string)$request->input('license_key','');if($key==='')$key=(string)($this->localLicenseForProduct($product)['license_key_credential']??'');
+            $url=trim((string)$this->settings->get('market.server_url',''));if($url==='')$url=trim((string)$this->settings->get('updates.server_url',''));if($url==='')$url='https://updates.daiyingcms.com';
+            $client=new \Cms\Core\Market\ResourceAttachmentClient($url,(string)$this->settings->get('updates.public_key',''),(string)$this->settings->get('updates.key_id',''),$this->root().'/storage/market/resource-attachments',(string)$this->settings->get('market.site_token',''));
+            $result=$client->retrieve($marketId,$id,$product,$version,(string)($v['package_sha256']??''),(string)$this->settings->get('site.id','local-site'),$key);
+            return Response::html(View::page('资源下载完成','<h1>资源下载完成</h1><p>已下载并验签、校验，未自动解压或安装。</p><p><code>storage/market/resource-attachments/'.View::escape(basename($result['path'])).'</code></p><p>SHA256 <code>'.View::escape($result['sha256']).'</code></p><p>请按该商品的站长指南从私有目录导入资源。</p>'));
+        }catch(Throwable){return Response::html(View::page('资源下载失败','<h1>资源下载失败</h1><p class="error">请确认购买授权、签发版本和资源后重试。失败的下载不会安装任何内容。</p>'),400);}
     }
 
     public function marketLicenseActivate(Request $request): Response

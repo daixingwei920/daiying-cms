@@ -34,6 +34,7 @@ final class MarketItem
         public readonly string $developerUrl = '',
         public readonly string $pricingText = '',
         public readonly string $description = '',
+        public readonly array $resourceAttachments = [],
     ) {
     }
 
@@ -67,6 +68,7 @@ final class MarketItem
             (string) ($data['developer_url'] ?? ''),
             (string) ($data['pricing_text'] ?? $data['price_label'] ?? ''),
             (string) ($data['description'] ?? $data['summary'] ?? ''),
+            is_array($data['resource_attachments'] ?? null) ? $data['resource_attachments'] : [],
         );
     }
 }

@@ -629,6 +629,7 @@ final class Application
             $router->get('/admin/market/submissions', [$admin, 'marketDeveloperSubmissions']);
             $router->get('/admin/market/submissions/{id}', [$admin, 'marketDeveloperSubmissionDetail']);
             $router->get('/admin/market/detail', [$admin, 'marketDetail']);
+            $router->post('/admin/market/resource-attachment', [$admin, 'marketResourceAttachment']);
             $router->post('/admin/market/license-activate', [$admin, 'marketLicenseActivate']);
             $router->get('/admin/market/diagnostics', [$admin, 'marketDiagnostics']);
             $router->post('/admin/market/refresh', [$admin, 'marketRefresh']);
