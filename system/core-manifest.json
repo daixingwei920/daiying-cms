@@ -263,7 +263,7 @@
     "Plugin/PluginBrandingService.php": "f85d1eefdf72fafbc5a6533900c422280837c44ab864bd9545584b14424633a5",
     "Plugin/PluginCircuitBreaker.php": "f855fdedfbfe0320224e3c1a27704a9a623bde79665bd942b459c6d481612759",
     "Plugin/PluginContext.php": "542b966de560c4569f7508ac6ff2cfa55de782983b5b90342e565a5bf0e13b53",
-    "Plugin/PluginDataStore.php": "d0cdaa1c49e9bf5ff6a8f404b387091923a3f6523a5c493fdcfdf6284d02679a",
+    "Plugin/PluginDataStore.php": "2bcd659829bec6c00bc4f54e8b78cab5d2e98da4638eb9ad84ac62a5d6aa41b9",
     "Plugin/PluginException.php": "da7aa3c0bf7b3b2b3c2d6808981ffe8f03a10d2cc0572dd99b65a0e8e7073b66",
     "Plugin/PluginLicenseService.php": "7dd20cf6a9243f543e9d3cc86984bd118507310156dfdb946aea3a5bbb3b4049",
     "Plugin/PluginLifecycle.php": "965b806bb67f7b07864b13ca8ab52239c09d690851064b49d8e4464e8ee1a292",

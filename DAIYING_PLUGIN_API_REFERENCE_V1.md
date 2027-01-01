@@ -224,7 +224,17 @@ put(string $type, string $key, array $payload): void
 all(string $type): array
 ```
 
-Payload must be an array. Rows are append-only and include `data_key`, `payload_json`, `created_at`, `updated_at`.
+Payload must be an array. Rows are append-only and include `data_key`, `payload_json`, `created_at`, `updated_at`. The legacy `all()` deliberately returns complete history.
+
+Candidate additive API for Core 1.2.110 (not available in released Core 1.2.109):
+
+```php
+latestRecord(string $type, string $key): ?array
+latestRecordPage(string $type, ?int $beforeId = null, int $limit = 20): array
+```
+
+These methods remain scoped to the plugin and data type. `latestRecord()` returns the newest row for one key or null. `latestRecordPage()` returns at most 100 current rows, one per database key, including `id`, in descending insertion order. Pass the last row's `id` as the next cursor; `null` starts a fresh listing. The full grouped history is reduced to its newest snapshot before the cursor is applied, so older versions cannot reappear on later pages. New writes during a listing may appear on the next fresh listing. History, timestamps and existing `all()` behavior remain unchanged. Use feature detection for older Core versions.
+
 
 ## PluginSecretStore
 

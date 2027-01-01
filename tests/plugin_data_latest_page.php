@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/system/core/Bootstrap/autoload.php';
+use Cms\Core\Plugin\PluginDataStore;
+$pdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+(require dirname(__DIR__).'/system/migrations/2026_08_12_000003_plugin_schema.php')->up($pdo);
+$store=new PluginDataStore($pdo,'fixture.novel');$other=new PluginDataStore($pdo,'other.plugin');
+$check=static function(bool $v,string $message):void{if(!$v)throw new RuntimeException($message);echo "PASS $message\n";};
+$store->put('imports','a',['v'=>1]);$other->put('imports','a',['v'=>999]);$store->put('imports','b',['v'=>2]);$store->put('imports','a',['v'=>3]);$store->put('other','a',['v'=>444]);$store->put('imports','c',['v'=>5]);$store->put('imports','b',['v'=>6]);
+$count=(int)$pdo->query('SELECT COUNT(*) FROM cms_plugin_data')->fetchColumn();
+$hash=hash('sha256',json_encode($pdo->query('SELECT * FROM cms_plugin_data ORDER BY id')->fetchAll(),JSON_THROW_ON_ERROR));
+$pdo->exec('PRAGMA query_only=ON');
+$check(json_decode($store->latestRecord('imports','a')['payload_json'],true)['v']===3,'newest exact key');
+$check(json_decode($other->latestRecord('imports','a')['payload_json'],true)['v']===999,'plugin scope');
+$check($store->latestRecord('missing','a')===null && $store->latestRecord('imports','missing')===null,'missing key or type');
+$first=$store->latestRecordPage('imports',null,2);
+$check(array_column($first,'data_key')===['b','c'],'latest unique rows ordered by ID');
+$next=$store->latestRecordPage('imports',(int)end($first)['id'],2);
+$check(array_column($next,'data_key')===['a'],'cursor never resurrects older versions');
+$check($store->latestRecordPage('imports',(int)end($next)['id'],2)===[],'last page empty');
+$check(count($store->all('imports'))===5,'legacy full history unchanged');
+$check((int)$pdo->query('SELECT COUNT(*) FROM cms_plugin_data')->fetchColumn()===$count && hash('sha256',json_encode($pdo->query('SELECT * FROM cms_plugin_data ORDER BY id')->fetchAll(),JSON_THROW_ON_ERROR))===$hash,'all historical snapshots exact');
