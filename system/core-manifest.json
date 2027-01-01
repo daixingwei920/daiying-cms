@@ -174,7 +174,7 @@
     "Market/ObjectStorageAdapterInterface.php": "6916b0b1606a14bdbfbb6c9564ab90e82f692b1565c5f91b0d92e9a3629b828a",
     "Market/OfflineMarketClient.php": "9c5ae31e9f2329016a4af9765fc7a5b1fbbb07e86ad936723c5f21eeb81ad8b7",
     "Market/RemoteObjectStorageAdapter.php": "036a1c10fa738c64396d7cd99e4941330755321e878b89965818c59f003b1d00",
-    "Market/RemotePackageDownloader.php": "3cde448060d7bac18419289a0b0ac9f6f73962bcf1cf6609966ff3853ed14cc7",
+    "Market/RemotePackageDownloader.php": "bc499817bb8c6fef9134921108e729dec16c563994a269a795dda80e28527abb",
     "Market/ReviewSubmissionClient.php": "dd295a8b0b0c7572eb8fa5f3bcdbd2e8d9751e795847f1e397d323a909d7dd16",
     "Market/SdkObjectStorageAdapter.php": "843ef260363b9bc6e5e95bbddad1d1f1b0fbe29e0022d898afab098864e743b8",
     "Market/VersionConstraint.php": "700a7d54050c9bac786e67e2876280f0c6976d772b3a2e1ddbaca194c5a2104c",
