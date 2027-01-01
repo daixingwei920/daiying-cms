@@ -62,6 +62,37 @@ final class PluginDataStore
         $q->execute([$this->pluginId,$type]); return $q->fetchAll(\PDO::FETCH_ASSOC);
     }
 
+    /** Latest historical snapshot for one key; never reads other plugins or older versions. */
+    public function latestRecord(string $type, string $key): ?array
+    {
+        $stmt=$this->pdo->prepare('SELECT data_key, payload_json, created_at, updated_at FROM cms_plugin_data
+            WHERE plugin_id=? AND data_type=? AND data_key=? ORDER BY id DESC LIMIT 1');
+        $stmt->execute([$this->pluginId,$type,$key]);
+        $row=$stmt->fetch(PDO::FETCH_ASSOC);
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * One bounded page of newest snapshots, newest ID first, preserving all history.
+     * Use the last row's id as beforeId for the next page; null starts a fresh listing.
+     * A concurrent new version will belong to a fresh listing, not resurrect old snapshots.
+     * @return list<array<string,mixed>>
+     */
+    public function latestRecordPage(string $type, ?int $beforeId=null, int $limit=20): array
+    {
+        $limit=max(1,min(100,$limit));
+        if($beforeId!==null && $beforeId<1) return [];
+        // Group the complete scoped history first, THEN apply the page cursor.
+        $sql='SELECT id, data_key, payload_json, created_at, updated_at FROM cms_plugin_data
+            WHERE id IN (SELECT MAX(id) FROM cms_plugin_data WHERE plugin_id=? AND data_type=? GROUP BY data_key)';
+        $params=[$this->pluginId,$type];
+        if($beforeId!==null){$sql.=' AND id<?';$params[]=$beforeId;}
+        $sql.=' ORDER BY id DESC LIMIT '.$limit;
+        $stmt=$this->pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** @return list<array<string, mixed>> */
     public function all(string $type): array
     {
