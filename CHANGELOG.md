@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.110 (release candidate)
+
+- Add plugin-scoped latest snapshot lookup and bounded keyset paging of current snapshots. Keep full append-only history and the existing `all()` interface unchanged. No migration or authorization change.
+
 ## 1.2.109 (release candidate)
 
 - Align market ordinary package upload and expanded-size limits to 500,000,000 bytes. Stream package download, verification and extraction while preserving existing authorization, digest and path checks. Extend ordinary review submission timeout and reject oversized uploads before sending.

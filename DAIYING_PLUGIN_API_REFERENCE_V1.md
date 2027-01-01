@@ -226,7 +226,7 @@ all(string $type): array
 
 Payload must be an array. Rows are append-only and include `data_key`, `payload_json`, `created_at`, `updated_at`. The legacy `all()` deliberately returns complete history.
 
-Candidate additive API (not available in released Core 1.2.109):
+Candidate additive API for Core 1.2.110 (not available in released Core 1.2.109):
 
 ```php
 latestRecord(string $type, string $key): ?array
