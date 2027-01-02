@@ -115,7 +115,7 @@
     "Foundation/FoundationVersions.php": "0e1d306683f10f695ad46ad183ea61ffd3e5f9e1c6476a5fcbca2bc36f31d4c5",
     "Homepage/HomepageRenderer.php": "680a0191934aa3eb9d801c5f880a3b35ba98c1f9b623bdad66256b96ad4859b7",
     "Homepage/HomepageSelection.php": "1727888c0b662beb15f9e1298b503143b1390cbfa3e630e9452be75d581f455e",
-    "Http/Request.php": "805fa4a4f91e902d826e311297cdc2d90113ccbc5092c9d58c90c9a60fb5cda3",
+    "Http/Request.php": "e471f748f27d12af605e5109ef51cd94e66c2501ac7cbb24a76adc4b20f354ab",
     "Http/Response.php": "593142b19c3c8fac8cd3999436af82755d80a1a72a62df05dd75e9a6d6c47746",
     "Import/ExportSchemaMigrator.php": "6e2c5f33d34911a40fd595ed4e6d5ce43da9f50ca80c71ccfa0d6c576a02bc7d",
     "Import/FormatDetector.php": "60aa0b641d2ff9c511c2af8c661dacc4cc1ad0144e1cf54704aa725963b2c604",
