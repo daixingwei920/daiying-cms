@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.111 (release candidate)
+
+- Native PHP multipart POST requests retain parsed form fields and upload files without reading the already-owned raw input stream. Exact raw JSON, XML, form and other non-multipart bodies retain their existing contract. No schema, authentication, CSRF, market review, or upload-size policy changes. Large developer submissions require separately configured bounded ingress transport; this source change alone does not alter production PHP limits.
+
 ## 1.2.110 (release candidate)
 
 - Add plugin-scoped latest snapshot lookup and bounded keyset paging of current snapshots. Keep full append-only history and the existing `all()` interface unchanged. No migration or authorization change.

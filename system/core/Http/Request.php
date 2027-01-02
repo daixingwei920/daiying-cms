@@ -23,13 +23,16 @@ final class Request
         $path = parse_url($uri, PHP_URL_PATH);
 
         $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-        $rawBody = (string) file_get_contents('php://input');
-        $body = self::captureBody(
-            $method,
-            $_POST,
-            (string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? ''),
-            $rawBody,
-        );
+        $contentType = (string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
+        $mediaType = strtolower(trim(explode(';', $contentType, 2)[0]));
+        // PHP already handles POST multipart fields and uploaded temporary files.
+        // With native POST parsing enabled, php://input is not the raw multipart body.
+        // Never try to read that stream again, including when PHP rejected an oversized POST.
+        $nativeMultipart = $method === 'POST'
+            && $mediaType === 'multipart/form-data'
+            && filter_var(ini_get('enable_post_data_reading'), FILTER_VALIDATE_BOOLEAN);
+        $rawBody = $nativeMultipart ? '' : (string) file_get_contents('php://input');
+        $body = self::captureBody($method, $_POST, $contentType, $rawBody);
 
         return new self(
             $method,
