@@ -30,6 +30,20 @@ class KnowledgeProvenance(unittest.TestCase):
 
     def historic_release_head(self):
         release = self.package['release_evidence']
+        if release['version'] == '1.2.110':
+            self.assertEqual(release['commit'], subprocess.check_output(
+                ['git', 'rev-parse', 'v1.2.110^{commit}'], cwd=ROOT, text=True).strip())
+            self.assertEqual(release['status'], 'PUBLISHED')
+            self.assertFalse(release['consumer_imported'])
+            self.assertNotIn('production_deployed', release)
+            history = dict(release)
+            predecessor = history.pop('previous_stable')
+            self.assertEqual(history, self.package['published_core110_evidence'])
+            prior = json.loads(subprocess.check_output(
+                ['git', 'show', 'v1.2.110:' + product.NAME + '.json'], cwd=ROOT, text=True))
+            self.assertEqual(predecessor, prior['release_evidence'])
+            self.assertEqual(self.package['prepublication_core110_candidate_evidence'], prior['candidate_evidence'])
+            release = predecessor
         if release['version'] != '1.2.109':
             return release
         self.assertEqual(release['commit'], subprocess.check_output(
